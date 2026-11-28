@@ -11,6 +11,7 @@ public class Hospital extends JFrame implements ActionListener {
     private JButton building;
     private JButton ward;
     private JButton room;
+    private JButton assign;
 
     public Hospital() {
         setTitle("Hospital Management System");
@@ -54,6 +55,10 @@ public class Hospital extends JFrame implements ActionListener {
         nurse.addActionListener(this);
         gridPanel.add(nurse);
 
+        assign = new JButton("Assign");
+        assign.addActionListener(this);
+        gridPanel.add(assign);
+
 
 
         selectPanel.add(gridPanel);
@@ -91,6 +96,10 @@ public class Hospital extends JFrame implements ActionListener {
         }
         else if (e.getSource() == room) {
             JFrame frame = new Room();
+            frame.show();
+        }
+        else if (e.getSource() == assign) {
+            JFrame frame = new Assignment();
             frame.show();
         }
 

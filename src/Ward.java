@@ -15,6 +15,7 @@ public class Ward extends JFrame implements ActionListener {
     private JButton search;
     private JButton save;
     private JButton delete;
+    private JButton showAll;
     private JTextArea displayArea;
     private JScrollPane scrollPane;
 
@@ -53,6 +54,10 @@ public class Ward extends JFrame implements ActionListener {
         search.addActionListener(this);
         gridPanel.add(search);
 
+        showAll = new JButton("Show All");
+        showAll.addActionListener(this);
+        gridPanel.add(showAll);
+
         inputPanel.add(gridPanel);
         add(inputPanel, BorderLayout.WEST);
 
@@ -86,6 +91,9 @@ public class Ward extends JFrame implements ActionListener {
                 displayWard(wards.get(index));
             }
         }
+        if (e.getSource() == showAll) {
+            showAllWards();
+        }
         if (e.getSource() == save) {
             String[] ward = {number.getText(), name.getText(), description.getText()};
             for (String value : ward) {
@@ -114,12 +122,19 @@ public class Ward extends JFrame implements ActionListener {
                 displayArea.setText("Ward not found.");
             } else {
                 wards.remove(index);
+                Patient.clearWardAssignment(wardNumber);
+                Nurse.clearWardAssignment(wardNumber);
+                Doctor.clearWardAssignment(wardNumber);
                 displayArea.setText("Ward deleted.");
             }
         }
     }
 
-    private int findWard(String wardNumber) {
+    public static boolean exists(String wardNumber) {
+        return findWard(wardNumber) != -1;
+    }
+
+    private static int findWard(String wardNumber) {
         for (int i = 0; i < wards.size(); i++) {
             if (wards.get(i)[0].equals(wardNumber)) {
                 return i;
@@ -129,7 +144,23 @@ public class Ward extends JFrame implements ActionListener {
     }
 
     private void displayWard(String[] ward) {
-        displayArea.setText(String.format("Number : %s\nName : %s\nDescription : %s",
-                ward[0], ward[1], ward[2]));
+        displayArea.setText(String.format("Number : %s\nName : %s\nDescription : %s\nPatients : %d\nDoctors : %d\nNurses : %d",
+                ward[0], ward[1], ward[2], Patient.countInWard(ward[0]),
+                Doctor.countInWard(ward[0]), Nurse.countInWard(ward[0])));
+    }
+
+    private void showAllWards() {
+        if (wards.isEmpty()) {
+            displayArea.setText("No wards to display.");
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (String[] ward : wards) {
+            text.append(String.format("Number : %s\nName : %s\nDescription : %s\nPatients : %d\nDoctors : %d\nNurses : %d\n\n",
+                    ward[0], ward[1], ward[2], Patient.countInWard(ward[0]),
+                    Doctor.countInWard(ward[0]), Nurse.countInWard(ward[0])));
+        }
+        displayArea.setText(text.toString());
     }
 }

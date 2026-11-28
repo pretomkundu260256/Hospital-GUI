@@ -14,6 +14,7 @@ public class Room extends JFrame implements ActionListener {
     private JButton search;
     private JButton save;
     private JButton delete;
+    private JButton showAll;
     private JTextArea displayArea;
     private JScrollPane scrollPane;
 
@@ -48,6 +49,10 @@ public class Room extends JFrame implements ActionListener {
         search.addActionListener(this);
         gridPanel.add(search);
 
+        showAll = new JButton("Show All");
+        showAll.addActionListener(this);
+        gridPanel.add(showAll);
+
         inputPanel.add(gridPanel);
         add(inputPanel, BorderLayout.WEST);
 
@@ -80,6 +85,9 @@ public class Room extends JFrame implements ActionListener {
             } else {
                 displayRoom(rooms.get(index));
             }
+        }
+        if (e.getSource() == showAll) {
+            showAllRooms();
         }
         if (e.getSource() == save) {
             String[] room = {number.getText(), capacity.getText()};
@@ -125,5 +133,18 @@ public class Room extends JFrame implements ActionListener {
 
     private void displayRoom(String[] room) {
         displayArea.setText(String.format("Number : %s\nCapacity : %s", room[0], room[1]));
+    }
+
+    private void showAllRooms() {
+        if (rooms.isEmpty()) {
+            displayArea.setText("No rooms to display.");
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (String[] room : rooms) {
+            text.append(String.format("Number : %s\nCapacity : %s \n\n", room[0], room[1]));
+        }
+        displayArea.setText(text.toString());
     }
 }

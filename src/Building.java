@@ -15,6 +15,7 @@ public class Building extends JFrame implements ActionListener {
     private JButton search;
     private JButton save;
     private JButton delete;
+    private JButton showAll;
     private JTextArea displayArea;
     private JScrollPane scrollPane;
 
@@ -53,6 +54,10 @@ public class Building extends JFrame implements ActionListener {
         search.addActionListener(this);
         gridPanel.add(search);
 
+        showAll = new JButton("Show All");
+        showAll.addActionListener(this);
+        gridPanel.add(showAll);
+
         inputPanel.add(gridPanel);
         add(inputPanel, BorderLayout.WEST);
 
@@ -85,6 +90,9 @@ public class Building extends JFrame implements ActionListener {
             } else {
                 displayBuilding(buildings.get(index));
             }
+        }
+        if (e.getSource() == showAll) {
+            showAllBuildings();
         }
         if (e.getSource() == save) {
             String[] building = {number.getText(), name.getText(), capacity.getText()};
@@ -131,5 +139,19 @@ public class Building extends JFrame implements ActionListener {
     private void displayBuilding(String[] building) {
         displayArea.setText(String.format("Number : %s\nName : %s\nCapacity : %s",
                 building[0], building[1], building[2]));
+    }
+
+    private void showAllBuildings() {
+        if (buildings.isEmpty()) {
+            displayArea.setText("No buildings to display.");
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (String[] building : buildings) {
+            text.append(String.format("Number : %s\nName : %s\nCapacity : %s \n\n",
+                    building[0], building[1], building[2]));
+        }
+        displayArea.setText(text.toString());
     }
 }

@@ -17,6 +17,7 @@ public class Patient extends JFrame implements ActionListener {
     private JButton search;
     private JButton save;
     private JButton delete;
+    private JButton showAll;
     private JTextArea displayArea;
     private JScrollPane scrollPane;
 
@@ -63,6 +64,10 @@ public class Patient extends JFrame implements ActionListener {
         search.addActionListener(this);
         gridPanel.add(search);
 
+        showAll = new JButton("Show All");
+        showAll.addActionListener(this);
+        gridPanel.add(showAll);
+
         inputPanel.add(gridPanel);
         add(inputPanel, BorderLayout.WEST);
 
@@ -84,7 +89,7 @@ public class Patient extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == search) {
-            String patientId = id.getText().trim();
+            String patientId = id.getText();
             if (patientId.isEmpty()) {
                 displayArea.setText("Enter a patient ID to search.");
                 return;
@@ -95,6 +100,9 @@ public class Patient extends JFrame implements ActionListener {
             } else {
                 displayPatient(patients.get(index));
             }
+        }
+        if (e.getSource() == showAll) {
+            showAllPatients();
         }
         if (e.getSource() == save) {
             String[] patient = {id.getText(), name.getText(), problem.getText(), wardId.getText(), roomId.getText()};
@@ -123,12 +131,44 @@ public class Patient extends JFrame implements ActionListener {
                 displayArea.setText("Patient not found.");
             } else {
                 patients.remove(index);
+                Doctor.removePatientAssignments(patientId);
                 displayArea.setText("Patient deleted.");
             }
         }
     }
 
-    private int findPatient(String patientId) {
+    public static boolean exists(String patientId) {
+        return findPatient(patientId) != -1;
+    }
+
+    public static boolean assignToWard(String patientId, String wardId) {
+        int index = findPatient(patientId);
+        if (index == -1) {
+            return false;
+        }
+        patients.get(index)[3] = wardId;
+        return true;
+    }
+
+    public static int countInWard(String wardId) {
+        int count = 0;
+        for (String[] patient : patients) {
+            if (patient[3].equals(wardId)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void clearWardAssignment(String wardId) {
+        for (String[] patient : patients) {
+            if (patient[3].equals(wardId)) {
+                patient[3] = "";
+            }
+        }
+    }
+
+    private static int findPatient(String patientId) {
         for (int i = 0; i < patients.size(); i++) {
             if (patients.get(i)[0].equals(patientId)) {
                 return i;
@@ -140,5 +180,19 @@ public class Patient extends JFrame implements ActionListener {
     private void displayPatient(String[] patient) {
         displayArea.setText(String.format("ID : %s\nName : %s\nProblem : %s\nWard ID : %s\nRoom No : %s",
                 patient[0], patient[1], patient[2], patient[3], patient[4]));
+    }
+
+    private void showAllPatients() {
+        if (patients.isEmpty()) {
+            displayArea.setText("No patients to display.");
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (String[] patient : patients) {
+            text.append(String.format("ID : %s\nName : %s\nProblem : %s\nWard ID : %s\nRoom No : %s \n\n",
+                    patient[0], patient[1], patient[2], patient[3], patient[4]));
+        }
+        displayArea.setText(text.toString());
     }
 }

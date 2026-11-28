@@ -7,6 +7,7 @@ import java.util.ArrayList;
 
 public class Doctor extends JFrame implements ActionListener {
     private static ArrayList<String[]> doctors = new ArrayList<>();
+    private static ArrayList<String[]> patientsUnderDoctor = new ArrayList<>();
 
     private JTextField id;
     private JTextField name;
@@ -16,6 +17,7 @@ public class Doctor extends JFrame implements ActionListener {
     private JButton search;
     private JButton save;
     private JButton delete;
+    private JButton showAll;
 
 
     private JTextArea displayArea;
@@ -62,6 +64,10 @@ public class Doctor extends JFrame implements ActionListener {
         search.addActionListener(this);
         gridPanel.add(search);
 
+        showAll = new JButton("Show All");
+        showAll.addActionListener(this);
+        gridPanel.add(showAll);
+
 
 
         inputPanel.add(gridPanel);
@@ -106,8 +112,11 @@ public class Doctor extends JFrame implements ActionListener {
                 displayDoctor(doctors.get(index));
             }
         }
+        if (e.getSource() == showAll) {
+            showAllDoctors();
+        }
         if (e.getSource() == save) {
-            String[] doctor = {id.getText(), name.getText(), expertise.getText(), qualifications.getText()};
+            String[] doctor = {id.getText(), name.getText(), expertise.getText(), qualifications.getText(), " "};
             for(String s : doctor){
                 if(s.isEmpty()){
                     displayArea.setText("Fill all the fields to add doctor.");
@@ -132,12 +141,79 @@ public class Doctor extends JFrame implements ActionListener {
                 displayArea.setText("Doctor not found.");
             } else {
                 doctors.remove(index);
+                for (int i = patientsUnderDoctor.size() - 1; i >= 0; i--) {
+                    if (patientsUnderDoctor.get(i)[0].equals(doctorId)) {
+                        patientsUnderDoctor.remove(i);
+                    }
+                }
                 displayArea.setText("Doctor deleted successfully.");
             }
         }
     }
 
-    private int findDoctor(String doctorId) {
+    public static boolean exists(String doctorId) {
+        return findDoctor(doctorId) != -1;
+    }
+
+    public static boolean assignPatient(String doctorId, String patientId) {
+        for (String[] assignment : patientsUnderDoctor) {
+            if (assignment[0].equals(doctorId) && assignment[1].equals(patientId)) {
+                return false;
+            }
+        }
+        if (!exists(doctorId) || !Patient.exists(patientId)) {
+            return false;
+        }
+        patientsUnderDoctor.add(new String[]{doctorId, patientId});
+        return true;
+    }
+
+    public static int patientCount(String doctorId) {
+        int count = 0;
+        for (String[] assignment : patientsUnderDoctor) {
+            if (assignment[0].equals(doctorId)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static boolean assignToWard(String doctorId, String wardId) {
+        int index = findDoctor(doctorId);
+        if (index == -1 || !Ward.exists(wardId)) {
+            return false;
+        }
+        doctors.get(index)[4] = wardId;
+        return true;
+    }
+
+    public static int countInWard(String wardId) {
+        int count = 0;
+        for (String[] doctor : doctors) {
+            if (doctor[4].equals(wardId)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void removePatientAssignments(String patientId) {
+        for (int i = patientsUnderDoctor.size() - 1; i >= 0; i--) {
+            if (patientsUnderDoctor.get(i)[1].equals(patientId)) {
+                patientsUnderDoctor.remove(i);
+            }
+        }
+    }
+
+    public static void clearWardAssignment(String wardId) {
+        for (String[] doctor : doctors) {
+            if (doctor[4].equals(wardId)) {
+                doctor[4] = "";
+            }
+        }
+    }
+
+    private static int findDoctor(String doctorId) {
         for (int i = 0; i < doctors.size(); i++) {
             if (doctors.get(i)[0].equals(doctorId)) {
                 return i;
@@ -147,7 +223,22 @@ public class Doctor extends JFrame implements ActionListener {
     }
 
     private void displayDoctor(String[] doctor) {
-        displayArea.setText(String.format("ID : %s\nName : %s\nExpertise : %s\nQualifications : %s\n",
-                doctor[0], doctor[1], doctor[2], doctor[3]));
+        displayArea.setText(String.format("ID : %s\nName : %s\nExpertise : %s\nQualifications : %s\nWard ID : %s\nPatients : %d",
+                doctor[0], doctor[1], doctor[2], doctor[3], doctor[4], patientCount(doctor[0])));
     }
+
+    private void showAllDoctors() {
+        if (doctors.isEmpty()) {
+            displayArea.setText("No doctors to display.");
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (String[] doctor : doctors) {
+            text.append(String.format("ID : %s\nName : %s\nExpertise : %s\nQualifications : %s\nWard ID : %s\nPatients : %d\n\n",
+                    doctor[0], doctor[1], doctor[2], doctor[3], doctor[4], patientCount(doctor[0])));
+        }
+        displayArea.setText(text.toString());
+    }
+
 }
